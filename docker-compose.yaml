@@ -1,0 +1,45 @@
+
+
+services:
+  mysqldb:
+    image: mysql:5.7
+    environment:
+      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_DATABASE: crypto_db
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p123456"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend-service:
+    build: ./backend
+    ports:
+      - "5001:5001"
+    environment:
+      DB_HOST: mysqldb
+      DB_USER: root
+      DB_PASSWORD: 123456
+      DB_NAME: crypto_db
+    depends_on:
+      mysqldb:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  web:
+    build: ./frontend
+    ports:
+      - "5002:5002"
+    environment:
+      BACKEND_URL: http://backend-service:5001
+    depends_on:
+      - backend-service
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge

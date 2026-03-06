@@ -1,0 +1,18 @@
+frontend:
+  replicaCount: 2
+  image: finaltask-web:latest
+  imagePullPolicy: Never
+  port: 5002
+
+backend:
+  replicaCount: 2
+  image: finaltask-backend-service:latest
+  imagePullPolicy: Never
+  port: 5001
+
+mysql:
+  replicaCount: 1
+  image: mysql:5.7
+  port: 3306
+  database: crypto_db
+  rootPassword: "123456"
